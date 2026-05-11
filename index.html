@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="FitFlow"/>
+<title>FitFlow ✿</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;max-width:430px;margin:0 auto;min-height:100vh;transition:background 0.3s,color 0.3s}
+::-webkit-scrollbar{display:none}
+button{font-family:'Nunito',sans-serif;cursor:pointer}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes popIn{0%{transform:scale(0.88);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.fadein{animation:fadeUp 0.35s ease both}
+.floaty{animation:float 3.2s ease-in-out infinite}
+.popin{animation:popIn 0.28s ease both}
+body.light{--bg:#FBF7F0;--bgAlt:#F5EFE4;--card:#FFFFFF;--border:#E8DDD0;--borderSoft:#F0E8DC;--text:#2D2420;--textMid:#6B5B52;--textMuted:#A8927E;--rose:#E07B6A;--roseLt:#F5C4BB;--roseBg:#FEF0ED;--sage:#6A9E6F;--sageLt:#B8D9BB;--sageBg:#EEF7EF;--gold:#C8923A;--goldLt:#F0D4A0;--goldBg:#FDF4E3;--lav:#9B7EC8;--lavBg:#F3EEFB;--sky:#5B9EC9;--skyBg:#EAF4FB;--shadow:rgba(100,70,50,0.10);--shadowMd:rgba(100,70,50,0.16)}
+body.dark{--bg:#18110E;--bgAlt:#211710;--card:#2A1E18;--border:#3D2E25;--borderSoft:#2F2218;--text:#F5EDE4;--textMid:#C4A892;--textMuted:#7A6358;--rose:#E8907E;--roseLt:#6B3028;--roseBg:#3A1E18;--sage:#7DBD82;--sageLt:#2A4D2C;--sageBg:#192B1A;--gold:#DBA84A;--goldLt:#5A3E18;--goldBg:#2A2010;--lav:#B89EE0;--lavBg:#261A38;--sky:#7BB8D8;--skyBg:#162230;--shadow:rgba(0,0,0,0.35);--shadowMd:rgba(0,0,0,0.50)}
+body{background:var(--bg);color:var(--text)}
+#header{background:var(--bg);border-bottom:1px solid var(--border);padding:24px 20px 0;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.brand{font-family:'Playfair Display',serif;font-size:26px;line-height:1;letter-spacing:-0.5px}
+.brand em{color:var(--rose);font-style:italic}
+.xp-track{background:var(--bgAlt);border-radius:100px;height:8px;border:1px solid var(--borderSoft);overflow:hidden;margin:14px 0}
+.xp-fill{background:linear-gradient(90deg,var(--rose),var(--gold));height:100%;border-radius:100px;transition:width 0.5s ease}
+.tabs{display:flex}
+.tab-btn{flex:1;background:transparent;border:none;border-bottom:2.5px solid transparent;padding:10px 0 12px;font-size:12px;font-weight:700;color:var(--textMuted);transition:all 0.2s;letter-spacing:0.3px}
+.tab-btn.active{color:var(--rose);border-bottom-color:var(--rose)}
+#content{padding:20px 16px 96px}
+.day-scroll{display:flex;gap:6px;overflow-x:auto;margin-bottom:20px;padding-bottom:2px}
+.day-pill{flex-shrink:0;border-radius:18px;padding:10px 12px;text-align:center;min-width:58px;border:2px solid var(--border);background:var(--card);transition:all 0.2s}
+.hero-card{border-radius:24px;padding:20px 20px 16px;margin-bottom:20px;position:relative;overflow:hidden}
+.prog-track{background:var(--borderSoft);border-radius:100px;height:7px;overflow:hidden}
+.prog-fill{height:100%;border-radius:100px;transition:width 0.4s ease}
+.ex-card{border-radius:20px;margin-bottom:10px;overflow:hidden;border:1.5px solid var(--border);background:var(--card);box-shadow:0 2px 12px var(--shadow)}
+.ex-card.done{background:var(--sageBg);border-color:var(--sageLt)}
+.ex-inner{padding:14px 14px 12px;display:flex;gap:12px;align-items:center}
+.ex-thumb{width:62px;height:62px;border-radius:14px;overflow:hidden;flex-shrink:0;border:2px solid var(--borderSoft);position:relative;cursor:pointer}
+.ex-thumb img{width:100%;height:100%;object-fit:cover}
+.ex-play{position:absolute;inset:0;background:rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center}
+.play-ico{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;font-size:10px}
+.ex-name{font-weight:700;font-size:15px;font-family:'Playfair Display',serif;line-height:1.25;color:var(--text)}
+.ex-name.done{color:var(--sage)}
+.ex-muscles{color:var(--textMuted);font-size:12px;margin-top:2px}
+.ex-tags{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.ex-tag{background:var(--bgAlt);border:1px solid var(--borderSoft);border-radius:20px;padding:2px 9px;font-size:11px;color:var(--textMid);font-weight:600}
+.ex-done-btn{width:42px;height:42px;border-radius:14px;border:2px solid var(--border);background:transparent;color:var(--textMuted);font-size:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.ex-done-btn.done{background:var(--sage);border-color:var(--sage);color:#fff;font-size:18px}
+.ex-actions{display:flex;border-top:1px solid var(--borderSoft)}
+.ex-act{flex:1;background:transparent;border:none;padding:10px 0;font-size:13px;font-weight:700}
+.ex-act.watch{color:var(--sky)}
+.ex-act.swap{color:var(--lav);border-left:1px solid var(--borderSoft)}
+.swap-panel{padding:12px 14px;background:var(--bgAlt);border-top:1px solid var(--borderSoft);display:none}
+.swap-btn{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left}
+.swap-thumb{width:40px;height:40px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.swap-thumb img{width:100%;height:100%;object-fit:cover}
+.complete-btn{width:100%;background:linear-gradient(135deg,var(--sage),var(--sageLt));color:#fff;border:none;border-radius:20px;padding:18px;font-weight:800;font-size:17px;margin-top:8px;font-family:'Playfair Display',serif;box-shadow:0 8px 28px rgba(106,158,111,0.4)}
+.complete-card{background:var(--sageBg);border:2px solid var(--sageLt);border-radius:20px;padding:24px;text-align:center;margin-top:8px}
+.rest-screen{text-align:center;padding:48px 20px}
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+#modal-overlay.open{display:flex}
+#modal-box{background:var(--card);border-radius:28px 28px 0 0;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;border:1px solid var(--border);border-bottom:none;animation:fadeUp 0.3s ease}
+.modal-gif{position:relative;height:220px;overflow:hidden;border-radius:28px 28px 0 0;background:#000}
+.modal-gif img{width:100%;height:100%;object-fit:cover;opacity:0.9}
+.modal-overlay-grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.7) 0%,transparent 50%)}
+.modal-close{position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:50%;width:36px;height:36px;font-size:16px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-body{padding:20px 20px 32px}
+.modal-stats{display:flex;gap:8px;margin-bottom:20px}
+.modal-stat{flex:1;background:var(--bgAlt);border-radius:14px;padding:10px 0;text-align:center;border:1px solid var(--border)}
+.modal-stat-lbl{color:var(--textMuted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.modal-stat-val{color:var(--rose);font-weight:800;font-size:16px;font-family:'Playfair Display',serif}
+.step-row{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--roseBg);border:2px solid var(--rose);color:var(--rose);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;font-family:'Playfair Display',serif}
+.tip-box{background:var(--goldBg);border:1.5px solid var(--goldLt);border-radius:14px;padding:12px 16px;margin-top:8px;color:var(--gold);font-size:13px;line-height:1.55;font-weight:600}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-cell{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid var(--border);background:var(--card);transition:all 0.2s}
+.cal-cell.done{background:var(--sage);border-color:var(--sageLt)}
+.cal-cell.today{border-color:var(--rose);background:var(--roseBg);box-shadow:0 4px 12px rgba(224,123,106,0.3);cursor:pointer}
+.cal-cell.future{opacity:0.4}
+.cal-cell.empty{border:none;background:transparent}
+.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.phase-btn{border-radius:20px;padding:16px 12px;text-align:center;transition:all 0.25s;border:2px solid var(--border);background:var(--card)}
+.tip-card{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:16px;margin-bottom:10px;box-shadow:0 2px 10px var(--shadow);display:flex;gap:14px;align-items:flex-start}
+.supp-card{margin-top:8px;border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;border:1.5px solid rgba(155,126,200,0.3);background:var(--lavBg)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.stat-card{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 10px var(--shadow)}
+.week-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;margin-bottom:8px;border:1.5px solid var(--border);background:var(--card)}
+.week-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+#toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);background:var(--gold);color:#fff;padding:11px 22px;border-radius:100px;font-weight:800;font-size:14px;z-index:999;white-space:nowrap;box-shadow:0 8px 28px var(--shadowMd);display:none;animation:toastIn 0.3s ease}
+#toast.show{display:block}
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--card);border-top:1.5px solid var(--border);padding:10px 20px 20px;display:flex;justify-content:space-around;backdrop-filter:blur(12px);box-shadow:0 -4px 20px var(--shadow);z-index:99}
+.nav-item{text-align:center}
+.lib-sec-title{color:var(--rose);font-family:'Playfair Display',serif;font-size:18px;margin-bottom:14px;padding-bottom:10px;border-bottom:1.5px solid var(--borderSoft);font-style:italic}
+.page-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.wave{margin:14px -16px 18px}
+</style>
+</head>
+<body class="light">
+<div id="toast"></div>
+<div id="modal-overlay" onclick="closeModal()">
+  <div id="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-gif">
+      <img id="mgif" src="" alt="" onerror="this.src='https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif'"/>
+      <div class="modal-overlay-grad"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div style="position:absolute;bottom:16px;left:18px">
+        <div style="color:#fff;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,0.5)" id="mname"></div>
+        <div style="color:rgba(255,255,255,0.7);font-size:13px" id="mmuscle"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-stats">
+        <div class="modal-stat"><div class="modal-stat-lbl">Sets</div><div class="modal-stat-val" id="msets"></div></div>
+        <div class="modal-stat"><div class="modal-stat-lbl">Reps</div><div class="modal-stat-val" id="mreps"></div></div>
+        <div class="modal-stat"><div class="modal-stat-lbl">Rest</div><div class="modal-stat-val" id="mrest"></div></div>
+      </div>
+      <div style="color:var(--textMuted);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px">How to do it</div>
+      <div id="msteps"></div>
+      <div class="tip-box" id="mtip"></div>
+    </div>
+  </div>
+</div>
+<div id="header">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+    <div>
+      <div class="brand">Fit<em>Flow</em> <svg style="display:inline;vertical-align:middle" width="18" height="18" viewBox="0 0 48 48" fill="none"><ellipse cx="36" cy="24" rx="7" ry="4.5" fill="#E07B6A" opacity="0.85"/><ellipse cx="12" cy="24" rx="7" ry="4.5" fill="#E07B6A" opacity="0.85"/><ellipse cx="24" cy="12" rx="4.5" ry="7" fill="#E07B6A" opacity="0.85"/><ellipse cx="24" cy="36" rx="4.5" ry="7" fill="#E07B6A" opacity="0.85"/><circle cx="24" cy="24" r="7" fill="#E07B6A"/><circle cx="24" cy="24" r="3.5" fill="white" opacity="0.6"/></svg></div>
+      <div style="color:var(--textMuted);font-size:12px;margin-top:2px">your home workout companion</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="text-align:right">
+        <div style="color:var(--rose);font-weight:800;font-size:20px;font-family:'Playfair Display',serif;line-height:1">🔥<span id="hstreak">0</span></div>
+        <div style="color:var(--textMuted);font-size:10px">streak</div>
+      </div>
+      <button onclick="toggleTheme()" id="tbtn" style="width:42px;height:42px;border-radius:14px;border:1.5px solid var(--border);background:var(--bgAlt);font-size:20px;display:flex;align-items:center;justify-content:center">🌙</button>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-bottom:4px;margin-top:12px">
+    <span style="color:var(--gold);font-weight:800;font-size:13px;font-family:'Playfair Display',serif">Level <span id="hlvl">1</span> ⭐</span>
+    <span style="color:var(--textMuted);font-size:12px"><span id="hxpc">0</span>/<span id="hxpm">100</span> XP</span>
+  </div>
+  <div class="xp-track"><div class="xp-fill" id="xpfill" style="width:0%"></div></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('today')">Today</button>
+    <button class="tab-btn" onclick="switchTab('calendar')">Calendar</button>
+    <button class="tab-btn" onclick="switchTab('cycle')">Cycle</button>
+    <button class="tab-btn" onclick="switchTab('library')">Library</button>
+  </div>
+</div>
+<div id="content"></div>
+<div id="bottom-nav">
+  <div class="nav-item"><div style="font-size:20px">⚡</div><div style="color:var(--gold);font-weight:800;font-size:12px;font-family:'Playfair Display',serif;margin-top:3px" id="nxp">0 XP</div></div>
+  <div class="nav-item"><div style="font-size:20px">🏆</div><div style="font-weight:800;font-size:12px;font-family:'Playfair Display',serif;margin-top:3px" id="nlvl">Lv 1</div></div>
+  <div class="nav-item"><div style="font-size:20px">🔥</div><div style="color:var(--rose);font-weight:800;font-size:12px;font-family:'Playfair Display',serif;margin-top:3px" id="nstr">0 🔥</div></div>
+  <div class="nav-item"><div style="font-size:20px">✅</div><div style="color:var(--sage);font-weight:800;font-size:12px;font-family:'Playfair Display',serif;margin-top:3px" id="ndays">0 days</div></div>
+</div>
+<script>
+function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+let S={dark:ld('ffd',false),tab:'today',di:(()=>{const d=new Date().getDay();return d===0?6:d-1})(),wk:0,sets:ld('ffs',{}),days:ld('ffd2',{}),swaps:ld('ffsw',{}),xp:ld('ffx',0),streak:ld('ffst',0),phase:ld('ffph','Follicular')};
+function persist(){sv('ffd',S.dark);sv('ffs',S.sets);sv('ffd2',S.days);sv('ffsw',S.swaps);sv('ffx',S.xp);sv('ffst',S.streak);sv('ffph',S.phase)}
+const GIFS={squat:'https://media.giphy.com/media/3o7TKP9ln2Dr6ze6f6/giphy.gif',glute_bridge:'https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif',hip_thrust:'https://media.giphy.com/media/3oKIPavRPgJYaNamOk/giphy.gif',shoulder_press:'https://media.giphy.com/media/26tPghhxBMbP8PzaU/giphy.gif',bent_row:'https://media.giphy.com/media/xT9IgzoKnwFNmISR8I/giphy.gif',bicep_curl:'https://media.giphy.com/media/xT9IgG6tScgJTsYRRC/giphy.gif',plank:'https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif',bicycle_crunch:'https://media.giphy.com/media/l0HlAgJTVaAPHKnlO/giphy.gif',lateral_raise:'https://media.giphy.com/media/26ufnwz3W9d8cf0Yw/giphy.gif',dead_bug:'https://media.giphy.com/media/26ufcVAp3AiJJsrIs/giphy.gif',mountain_climber:'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',rdl:'https://media.giphy.com/media/26ufcVAp3AiJJsrIs/giphy.gif',lateral_walk:'https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif',donkey_kick:'https://media.giphy.com/media/xT9IgzoKnwFNmISR8I/giphy.gif',pull_apart:'https://media.giphy.com/media/26tPghhxBMbP8PzaU/giphy.gif',single_row:'https://media.giphy.com/media/xT9IgG6tScgJTsYRRC/giphy.gif',band_curl:'https://media.giphy.com/media/xT9IgG6tScgJTsYRRC/giphy.gif',band_tricep:'https://media.giphy.com/media/26ufnwz3W9d8cf0Yw/giphy.gif',dance_main:'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif'};
+const DG='https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif';
+function gf(id){return GIFS[id]||DG}
+const EX={squat:{name:"Bodyweight Squat",sets:3,reps:"15–20",rest:"45s",muscles:"Quads · Glutes · Core",emoji:"🦵",steps:["Stand feet shoulder-width, toes slightly out","Push hips back like sitting in a chair","Chest up, knees tracking over toes","Lower until thighs are parallel to floor","Drive through heels back up to start"],tip:"Hold 2kg dumbbells at shoulders to increase difficulty",swaps:["sumo_squat","step_up"]},sumo_squat:{name:"Sumo Squat",sets:3,reps:"12–15",rest:"45s",muscles:"Inner Thighs · Glutes",emoji:"🦵",steps:["Feet wide apart, toes out at 45°","Hold one dumbbell with both hands at centre","Squat down keeping back straight","Squeeze inner thighs as you rise"],tip:"Slower descent = more burn in inner thighs",swaps:["squat","lateral_lunge"]},step_up:{name:"Stair Step-Up",sets:3,reps:"12 each",rest:"45s",muscles:"Quads · Glutes · Balance",emoji:"🪜",steps:["Stand in front of a stair or sturdy chair","Step up with one foot fully on the surface","Drive through that heel to lift your body","Bring other foot up then step down","All reps one side then switch"],tip:"Hold dumbbells at your sides for extra challenge",swaps:["squat","wall_sit"]},wall_sit:{name:"Wall Sit Hold",sets:3,reps:"30–45s",rest:"45s",muscles:"Quads · Glutes",emoji:"🧱",steps:["Back flat against a wall","Slide down until thighs are parallel to floor","Hold steady, press back firmly into wall","Breathe evenly throughout"],tip:"Add resistance band above knees for glute activation",swaps:["squat","step_up"]},rdl:{name:"Romanian Deadlift",sets:3,reps:"12–15",rest:"60s",muscles:"Hamstrings · Glutes · Back",emoji:"🏋️",steps:["Hold dumbbells in front of thighs","Hinge at hips pushing them back","Lower dumbbells along legs, back flat","Feel the stretch deep in hamstrings","Drive hips forward to return to standing"],tip:"Hinge at hips — don't squat. Keep back flat the whole time.",swaps:["good_morning","single_rdl"]},good_morning:{name:"Good Morning",sets:3,reps:"12–15",rest:"60s",muscles:"Hamstrings · Glutes",emoji:"🌅",steps:["Feet hip-width, hands lightly behind head","Slight soft bend in knees throughout","Hinge forward until torso nearly parallel","Squeeze glutes to return upright"],tip:"Great RDL alternative with zero equipment needed",swaps:["rdl","single_rdl"]},single_rdl:{name:"Single-Leg RDL",sets:3,reps:"10 each",rest:"60s",muscles:"Hamstrings · Balance",emoji:"🦩",steps:["Balance on one leg, hold dumbbell in opposite hand","Hinge forward extending free leg behind","Lower dumbbell toward floor, back flat","Return slowly, squeeze glute at top"],tip:"Touch a wall for balance if needed — no shame!",swaps:["rdl","good_morning"]},glute_bridge:{name:"Glute Bridge",sets:3,reps:"20–25",rest:"30s",muscles:"Glutes · Hamstrings · Core",emoji:"🍑",steps:["Lie on back, knees bent, feet flat on floor","Place band just above knees (optional)","Drive hips up squeezing glutes hard","Hold 1 full second at the top","Lower slowly — don't rest between reps"],tip:"Place dumbbell on your hips for added resistance",swaps:["hip_thrust","single_bridge"]},hip_thrust:{name:"Hip Thrust (chair)",sets:3,reps:"15–20",rest:"45s",muscles:"Glutes (max activation!)",emoji:"💺",steps:["Upper back against edge of a sturdy chair","Feet flat on floor, band above knees","Drive hips up until body is a straight line","Squeeze glutes hard — hold 1 to 2 seconds","Lower with full control"],tip:"The #1 glute exercise in existence. Prioritise this!",swaps:["glute_bridge","single_bridge"]},single_bridge:{name:"Single-Leg Bridge",sets:3,reps:"15 each",rest:"30s",muscles:"Glutes · Hamstrings",emoji:"🦵",steps:["Lie on back, one knee bent foot flat","Extend other leg straight up","Drive through planted foot to lift hips","Squeeze glute hard at the top","Lower slowly without fully resting"],tip:"Much harder than a regular bridge — earn it!",swaps:["glute_bridge","hip_thrust"]},lateral_walk:{name:"Band Lateral Walk",sets:3,reps:"15 each way",rest:"30s",muscles:"Outer Glutes · Hips",emoji:"🦀",steps:["Band just above knees","Hold slight squat position — stay low throughout","Step sideways keeping band tension","Don't let knees cave inward","15 steps right, 15 left = 1 complete set"],tip:"The outer hip burn is the entire point. Embrace it!",swaps:["clamshell","lateral_lunge"]},clamshell:{name:"Clamshell",sets:3,reps:"20 each",rest:"30s",muscles:"Outer Glutes · Hips",emoji:"🐚",steps:["Lie on side, hips stacked, knees bent 45°","Band just above knees","Keeping feet together rotate top knee up","Open like a clamshell — don't roll hip","Slowly close — don't let band snap"],tip:"Gentle but effective. Perfect for period days.",swaps:["lateral_walk","fire_hydrant"]},lateral_lunge:{name:"Lateral Lunge",sets:3,reps:"10 each",rest:"45s",muscles:"Inner Thighs · Glutes",emoji:"🦵",steps:["Stand with feet together","Step wide to one side bending that knee","Keep opposite leg straight, chest tall","Push off to return to centre","Alternate sides each rep"],tip:"Hold a dumbbell at chest height for more challenge",swaps:["sumo_squat","clamshell"]},fire_hydrant:{name:"Fire Hydrant",sets:3,reps:"15 each",rest:"30s",muscles:"Outer Glutes · Hips",emoji:"🚒",steps:["On all fours, wrists under shoulders","Band just above knees","Keeping knee bent lift leg out to side","Raise until thigh is parallel to floor","Lower slowly — don't let knee touch down"],tip:"Keep hips perfectly square. Do not tilt.",swaps:["clamshell","donkey_kick"]},donkey_kick:{name:"Donkey Kick",sets:3,reps:"20 each",rest:"30s",muscles:"Glutes · Lower Back",emoji:"🫏",steps:["On all fours, back flat like a tabletop","Band around ankles (optional)","Kick one leg back and up, knee bent 90°","Squeeze glute hard at the top","Lower with control — don't rest on floor"],tip:"Pair with fire hydrant for a killer glute superset!",swaps:["fire_hydrant","glute_bridge"]},shoulder_press:{name:"Dumbbell Shoulder Press",sets:3,reps:"12–15",rest:"45s",muscles:"Shoulders · Triceps",emoji:"💪",steps:["Hold dumbbells at shoulder height palms forward","Elbows at 90° pointing out","Press both dumbbells straight up overhead","Don't fully lock elbows at top","Lower slowly controlled back to shoulders"],tip:"Try seated — requires more core stability",swaps:["lateral_raise","band_lateral"]},lateral_raise:{name:"Lateral Raise",sets:3,reps:"15–20",rest:"30s",muscles:"Outer Shoulders",emoji:"✈️",steps:["Stand holding dumbbells at your sides","Maintain slight bend in elbows throughout","Raise arms out to sides to shoulder height","Lead with elbows not wrists","Lower SLOWLY — this builds just as much muscle"],tip:"2kg will burn intensely at 20 reps. Trust the process!",swaps:["shoulder_press","band_lateral"]},band_lateral:{name:"Band Lateral Raise",sets:3,reps:"15–20",rest:"30s",muscles:"Shoulders",emoji:"🎗️",steps:["Stand on centre of band, hold both ends","Raise arms out to sides","Band gets harder as you raise — resist it","Lower slowly with full control"],tip:"Great swap when dumbbells start feeling too easy",swaps:["lateral_raise","shoulder_press"]},bent_row:{name:"Bent-Over Row",sets:3,reps:"12–15",rest:"45s",muscles:"Upper Back · Biceps",emoji:"🏋️",steps:["Hinge forward at hips, back flat, soft knees","Hold dumbbells hanging below chest","Pull elbows back and up, squeeze shoulder blades","Hold 1 full second at the top","Lower with complete and deliberate control"],tip:"Essential for desk workers. This fixes rounded posture!",swaps:["band_row","single_row"]},band_row:{name:"Band Seated Row",sets:3,reps:"15–20",rest:"45s",muscles:"Back · Biceps · Posture",emoji:"🎀",steps:["Sit on floor, legs extended straight","Band looped around both feet, hold ends","Sit tall with straight back throughout","Pull elbows back past your sides","Squeeze shoulder blades hard at end","Return slowly with arms extended"],tip:"The harder you squeeze at the end, the more back work",swaps:["bent_row","single_row"]},single_row:{name:"Single-Arm Row",sets:3,reps:"12 each",rest:"45s",muscles:"Upper Back · Biceps",emoji:"💪",steps:["One hand and knee resting on a chair","Other hand holds dumbbell hanging down","Pull dumbbell up toward hip, elbow points back","Squeeze upper back at the top","Lower fully and slowly"],tip:"Excellent for fixing strength imbalances between sides",swaps:["bent_row","band_row"]},bicep_curl:{name:"Bicep Curl",sets:3,reps:"15–20",rest:"30s",muscles:"Biceps",emoji:"💪",steps:["Stand with dumbbells at sides palms forward","Keep elbows firmly tucked to your sides","Curl both up toward your shoulders","Squeeze the bicep hard at the top","Lower SLOWLY — count 3 full seconds down"],tip:"The slow lowering builds more muscle than the curl itself",swaps:["hammer_curl","band_curl"]},hammer_curl:{name:"Hammer Curl",sets:3,reps:"15",rest:"30s",muscles:"Biceps · Forearms",emoji:"🔨",steps:["Hold dumbbells palms facing each other","Curl up keeping neutral grip throughout","Targets outer bicep head and forearms","Lower slowly with full control"],tip:"Alternating one arm lets you focus on each side",swaps:["bicep_curl","band_curl"]},band_curl:{name:"Band Bicep Curl",sets:3,reps:"15–20",rest:"30s",muscles:"Biceps",emoji:"🎗️",steps:["Stand on centre of band, hold ends palms up","Curl both hands up toward shoulders","Band gets heavier as you curl — control peak","Lower slowly all the way down"],tip:"Best swap when the dumbbells start feeling light",swaps:["bicep_curl","hammer_curl"]},tricep_kickback:{name:"Tricep Kickback",sets:3,reps:"15",rest:"30s",muscles:"Triceps (back of arm)",emoji:"💫",steps:["Hinge forward, upper arm parallel to floor","Hold dumbbell elbow bent at 90°","Extend arm fully back until straight","Squeeze tricep hard at full extension","Bend slowly back to start"],tip:"Keep upper arm completely still. Only forearm moves.",swaps:["band_tricep","overhead_tricep"]},band_tricep:{name:"Band Tricep Extension",sets:3,reps:"15–20",rest:"30s",muscles:"Triceps",emoji:"🎗️",steps:["Step on band with one foot to anchor","Hold other end at shoulder elbow bent","Press hand straight down toward hip","Squeeze tricep at the bottom","Control the return back up slowly"],tip:"Great for toning the backs of your arms",swaps:["tricep_kickback","overhead_tricep"]},overhead_tricep:{name:"Overhead Tricep Ext.",sets:3,reps:"12–15",rest:"30s",muscles:"Triceps",emoji:"🙌",steps:["Hold one dumbbell with both hands overhead","Elbows pointing up close to your ears","Lower dumbbell behind head bending only at elbows","Extend back up squeezing triceps at top"],tip:"Best tricep exercise — full stretch AND contraction",swaps:["tricep_kickback","band_tricep"]},pull_apart:{name:"Band Pull-Apart",sets:3,reps:"20",rest:"30s",muscles:"Upper Back · Posture",emoji:"🎯",steps:["Hold band at chest width directly in front","Keep arms completely straight throughout","Pull band apart out to your sides","Squeeze shoulder blades together at end","Hold 1 second then return slowly"],tip:"Life-changing for desk worker posture. Do this daily!",swaps:["band_row","bent_row"]},plank:{name:"Plank Hold",sets:3,reps:"20–45s",rest:"45s",muscles:"Core · Shoulders · Glutes",emoji:"🏔️",steps:["Elbows under shoulders, forearms flat on floor","Body in straight line head to heel","Squeeze abs AND glutes AND thighs simultaneously","Don't let hips sag or pike up","Breathe steadily — never hold your breath"],tip:"Progress from 20s → 30s → 45s over coming weeks",swaps:["dead_bug","mountain_climber"]},dead_bug:{name:"Dead Bug",sets:3,reps:"10 each side",rest:"30s",muscles:"Deep Core · Stability",emoji:"🪲",steps:["Lie on back, arms up, knees at 90° in air","Press lower back INTO the floor — maintain this","Slowly lower opposite arm and leg toward floor","Return completely then switch sides","Breathe out each time you lower a limb"],tip:"Moving slowly is infinitely more effective. Take your time.",swaps:["plank","bird_dog"]},bird_dog:{name:"Bird Dog",sets:3,reps:"10 each side",rest:"30s",muscles:"Core · Lower Back · Balance",emoji:"🐦",steps:["On all fours with back flat like a tabletop","Extend opposite arm and leg simultaneously","Hold 2 full seconds — don't rotate your hips","Return controlled to start","Switch sides — quality over speed always"],tip:"Perfect for painful period days. Gentle yet effective.",swaps:["dead_bug","plank"]},bicycle_crunch:{name:"Bicycle Crunch",sets:3,reps:"20 total",rest:"30s",muscles:"Obliques · Abs",emoji:"🚴",steps:["Lie on back, hands lightly behind head","Lift shoulders off the floor","Bring right elbow to left knee as right leg extends","Rotate smoothly and switch sides","Keep lower back pressed into floor"],tip:"Slow and controlled beats fast and sloppy every time",swaps:["leg_raise","plank"]},leg_raise:{name:"Leg Raise",sets:3,reps:"12–15",rest:"30s",muscles:"Lower Abs · Hip Flexors",emoji:"🦵",steps:["Lie flat, hands under your lower back","Keep legs as straight as you can","Raise legs up to 90°","Lower slowly without touching floor","Keep lower back pressed down throughout"],tip:"Bend knees slightly if lower back starts to arch",swaps:["bicycle_crunch","dead_bug"]},mountain_climber:{name:"Mountain Climber",sets:3,reps:"20 total",rest:"30s",muscles:"Core · Cardio · Shoulders",emoji:"⛰️",steps:["Start in high plank position arms straight","Drive one knee hard toward chest","Quickly switch legs in running motion","Keep hips level — do not bounce them"],tip:"Slow tempo = core focus. Fast tempo = cardio. You decide!",swaps:["plank","bicycle_crunch"]},dance_warmup:{name:"Dance Warm-Up",sets:1,reps:"5 min",rest:"—",muscles:"Full Body — Just Move!",emoji:"🎵",steps:["Put on 1 slow or medium tempo song you love","Move completely freely — any movement counts","Roll shoulders, circle hips, swing your arms","Gradually increase your energy as song builds","This is NOT a routine — just feel the music!"],tip:"Bollywood, Tamil, K-pop — whatever makes you smile widest",swaps:[]},dance_main:{name:"Dance Cardio Block",sets:1,reps:"20–30 min",rest:"as needed",muscles:"Full Body Cardio 🔥",emoji:"🕺",steps:["Queue 3–4 upbeat songs you know well","Dance as hard as you genuinely enjoy — no rules","Add big arm movements, jumps, and spins","If you lose breath — slow down but don't stop","Aim to be sweating by the second song"],tip:"Zumba videos on YouTube give great structure if needed",swaps:[]},dance_cooldown:{name:"Dance Cool-Down",sets:1,reps:"5 min",rest:"—",muscles:"Flexibility · Recovery",emoji:"🌙",steps:["Choose one slow calming song you love","Gentle swaying, stretch arms overhead slowly","Forward fold, slow hip circles side to side","Let heart rate come down naturally","Deep breaths — in through nose, out through mouth"],tip:"Never skip this. It prevents next-day soreness.",swaps:[]}};
+const WEEK=[{day:"Mon",label:"Lower Body",type:"strength",color:"rose",exIds:["squat","rdl","glute_bridge","lateral_walk","donkey_kick"],dur:"45 min"},{day:"Tue",label:"Dance Cardio",type:"dance",color:"lav",exIds:["dance_warmup","dance_main","dance_cooldown"],dur:"35 min"},{day:"Wed",label:"Upper + Core",type:"strength",color:"sage",exIds:["shoulder_press","bent_row","bicep_curl","tricep_kickback","pull_apart","dead_bug","plank"],dur:"50 min"},{day:"Thu",label:"Active Rest",type:"rest",color:"muted",exIds:[],dur:"Walk only"},{day:"Fri",label:"Full Body",type:"strength",color:"gold",exIds:["hip_thrust","single_row","lateral_walk","band_curl","band_tricep","mountain_climber","bicycle_crunch"],dur:"50 min"},{day:"Sat",label:"Dance + Flow",type:"dance",color:"sky",exIds:["dance_warmup","dance_main","dance_cooldown"],dur:"40 min"},{day:"Sun",label:"Full Rest",type:"rest",color:"muted",exIds:[],dur:"Recovery"}];
+const PHASES={Menstrual:{emoji:"🌑",days:"Days 1–5",color:"rose",note:"Go gentle. Walk, stretch, light movement only. Iron-rich foods: dal, spinach, rajma. Warm meals. Magnesium glycinate tonight — reduces cramps directly.",tips:[{ico:"🥬",t:"Iron-rich foods",b:"Dal, rajma, chhole, spinach sabzi, beetroot. Add lemon juice — vitamin C helps iron absorb. Your mom's dal is perfect right now."},{ico:"🌡️",t:"Warm & comforting",b:"Khichdi, warm dal rice, soups. Avoid cold foods. Turmeric milk before bed reduces inflammation."},{ico:"💊",t:"Key supplements",b:"Magnesium glycinate tonight reduces prostaglandins — the direct cause of cramps. Omega-3 at lunch is anti-inflammatory."}],supp:"Magnesium glycinate + Omega-3 are your best friends right now. Iron supplement if fatigue is high."},Follicular:{emoji:"🌒",days:"Days 6–13",color:"gold",note:"Push hard! Best energy window of your entire cycle. Max intensity — try an extra set. Carbs go to muscle now, not fat. Insulin sensitivity is at its peak.",tips:[{ico:"💪",t:"Push hard",b:"Best energy window of your cycle. Max intensity — try an extra set. Your recovery is fastest here."},{ico:"🍚",t:"Carbs are your friend",b:"Insulin sensitivity is at its best. That extra roti or rice goes to muscle, not fat. Fuel your workouts fully."}],supp:"Vitamin D3 in the morning, Omega-3 with lunch. Continue magnesium before bed every night."},Ovulatory:{emoji:"🌕",days:"Days 14–16",color:"sage",note:"Peak strength phase. Go for personal bests! Eat fully — don't restrict here. Muscle building potential is at its absolute highest right now.",tips:[{ico:"⚡",t:"Peak performance",b:"Estrogen and testosterone peak together. Go for personal bests — heaviest squats, rows, and hip thrusts belong in this phase."},{ico:"🍳",t:"Eat to build",b:"Don't restrict calories here. Your body is fully primed to build muscle. 2–3 eggs at breakfast, dal or paneer at every meal."}],supp:"All regular supplements. Vitamin D3 and Omega-3 especially important during this phase."},Luteal:{emoji:"🌖",days:"Days 17–28",color:"lav",note:"Moderate intensity and more rest. Cravings are hormonal and completely real — honour them with dates or dark chocolate. Magnesium before bed is critical now.",tips:[{ico:"🍫",t:"Honour your cravings",b:"Progesterone raises metabolic rate. Have dates, a banana, or a square of dark chocolate. Don't fight it — it's hormonal."},{ico:"🥑",t:"More healthy fats",b:"Ghee on your roti, coconut chutney, a handful of nuts. Progesterone needs dietary fat to function properly."},{ico:"💊",t:"PMS support",b:"Magnesium glycinate is critical — reduces anxiety, bloating, and makes your next period less painful. B6 (25mg) helps mood."}],supp:"Magnesium glycinate is most important now — reduces PMS, cramps, anxiety. B6 (25mg) helps mood and water retention."}};
+const CCOLS={rose:'var(--rose)',sage:'var(--sage)',gold:'var(--gold)',lav:'var(--lav)',sky:'var(--sky)',muted:'var(--textMuted)'};
+const CBGS={rose:'var(--roseBg)',sage:'var(--sageBg)',gold:'var(--goldBg)',lav:'var(--lavBg)',sky:'var(--skyBg)',muted:'var(--bgAlt)'};
+function cc(c){return CCOLS[c]||CCOLS.rose}
+function cb(c){return CBGS[c]||CBGS.rose}
+function dk(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function lvl(xp){return Math.floor(xp/100)+1}
+function exId(di,oid){return S.swaps[`${S.wk}-${di}-${oid}`]||oid}
+function wk(){return `w${S.wk}`}
+let tTimer;
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.className='show';clearTimeout(tTimer);tTimer=setTimeout(()=>e.className='',2400)}
+function applyTheme(){document.body.className=S.dark?'dark':'light';document.getElementById('tbtn').textContent=S.dark?'☀️':'🌙'}
+function toggleTheme(){S.dark=!S.dark;persist();applyTheme();updateHdr()}
+function updateHdr(){
+  const lv=lvl(S.xp),xc=S.xp%(lv*100),xm=lv*100;
+  document.getElementById('hstreak').textContent=S.streak;
+  document.getElementById('hlvl').textContent=lv;
+  document.getElementById('hxpc').textContent=xc;
+  document.getElementById('hxpm').textContent=xm;
+  document.getElementById('xpfill').style.width=Math.min(xc/xm*100,100)+'%';
+  document.getElementById('nxp').textContent=S.xp+' XP';
+  document.getElementById('nlvl').textContent='Lv '+lv;
+  document.getElementById('nstr').textContent=S.streak+' 🔥';
+  document.getElementById('ndays').textContent=Object.values(S.days).filter(Boolean).length+' days';
+}
+function switchTab(t){
+  S.tab=t;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.className='tab-btn'+(['today','calendar','cycle','library'][i]===t?' active':'')});
+  render();
+}
+function openModal(id){
+  const ex=EX[id];if(!ex)return;
+  document.getElementById('mgif').src=gf(id);
+  document.getElementById('mname').textContent=ex.emoji+' '+ex.name;
+  document.getElementById('mmuscle').textContent=ex.muscles;
+  document.getElementById('msets').textContent=ex.sets;
+  document.getElementById('mreps').textContent=ex.reps;
+  document.getElementById('mrest').textContent=ex.rest;
+  document.getElementById('msteps').innerHTML=ex.steps.map((s,i)=>`<div class="step-row"><div class="step-num">${i+1}</div><div style="color:var(--text);font-size:14px;line-height:1.6;padding-top:3px">${s}</div></div>`).join('');
+  const te=document.getElementById('mtip');
+  if(ex.tip){te.textContent='💡 '+ex.tip;te.style.display='block'}else{te.style.display='none'}
+  document.getElementById('modal-overlay').className='open';
+}
+function closeModal(){document.getElementById('modal-overlay').className=''}
+function toggleDone(di,oid){
+  const eid=exId(di,oid),k=`${wk()}-${di}-${eid}`,was=S.sets[k];
+  S.sets[k]=!was;
+  const pl=lvl(S.xp);
+  if(!was){S.xp+=15;if(lvl(S.xp)>pl)toast('🌟 Level '+lvl(S.xp)+'! You are glowing!');else toast('✨ +15 XP — keep flowing!')}
+  else{S.xp=Math.max(0,S.xp-15)}
+  persist();updateHdr();render();
+}
+function completeDay(){
+  const k=dk();
+  if(!S.days[k]){S.days[k]=true;S.streak++;S.xp+=50;persist();updateHdr();toast('🌸 Day done! +50 XP · '+S.streak+' day streak 🔥');render()}
+}
+function doSwap(di,oid,nid){S.swaps[`${S.wk}-${di}-${oid}`]=nid;persist();render();toast('🔄 Exercise swapped!')}
+function toggleSP(id){const e=document.getElementById('sp-'+id);if(e)e.style.display=e.style.display==='none'||!e.style.display?'block':'none'}
+function setDay(i){S.di=i;render()}
+function setWk(w){S.wk=Math.max(0,w);render()}
+function setPhase(p){S.phase=p;persist();render()}
+function logToday(){const k=dk();if(!S.days[k]){S.days[k]=true;S.streak++;S.xp+=50;persist();updateHdr();toast('✅ Today logged! +50 XP');render()}}
+function exRow(eid,di,oid){
+  const ex=EX[eid];if(!ex)return'';
+  const k=`${wk()}-${di}-${eid}`,done=!!S.sets[k];
+  const swr=(ex.swaps||[]).map(sid=>{const sw=EX[sid];if(!sw)return'';return`<button class="swap-btn" onclick="doSwap(${di},'${oid}','${sid}')"><div class="swap-thumb"><img src="${gf(sid)}" onerror="this.src='${DG}'" alt=""/></div><div><div style="color:var(--text);font-weight:700;font-size:14px;font-family:'Playfair Display',serif">${sw.emoji} ${sw.name}</div><div style="color:var(--textMuted);font-size:12px">${sw.sets}× · ${sw.reps}</div></div></button>`;}).join('');
+  return`<div class="ex-card${done?' done':''}"><div class="ex-inner"><div class="ex-thumb" onclick="openModal('${eid}')"><img src="${gf(eid)}" onerror="this.src='${DG}'" alt=""/><div class="ex-play"><div class="play-ico">▶</div></div></div><div style="flex:1;min-width:0"><div class="ex-name${done?' done':''}">${ex.emoji} ${ex.name}</div><div class="ex-muscles">${ex.muscles}</div><div class="ex-tags"><span class="ex-tag">${ex.sets}× sets</span><span class="ex-tag">${ex.reps} reps</span><span class="ex-tag">${ex.rest} rest</span></div></div><button class="ex-done-btn${done?' done':''}" onclick="toggleDone(${di},'${oid}')">${done?'✓':'○'}</button></div><div class="ex-actions"><button class="ex-act watch" onclick="openModal('${eid}')">🎬 Watch how</button>${ex.swaps&&ex.swaps.length?`<button class="ex-act swap" onclick="toggleSP('${di}_${oid}')">🔄 Swap it</button>`:''}</div>${ex.swaps&&ex.swaps.length?`<div class="swap-panel" id="sp-${di}_${oid}"><div style="color:var(--textMuted);font-size:11px;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase">Choose a swap:</div>${swr}</div>`:''}</div>`;
+}
+function libRow(eid){
+  const ex=EX[eid];if(!ex)return'';
+  const swr=(ex.swaps||[]).map(sid=>{const sw=EX[sid];if(!sw)return'';return`<button class="swap-btn" onclick="openModal('${sid}')"><div class="swap-thumb"><img src="${gf(sid)}" onerror="this.src='${DG}'" alt=""/></div><div><div style="color:var(--text);font-weight:700;font-size:14px;font-family:'Playfair Display',serif">${sw.emoji} ${sw.name}</div><div style="color:var(--textMuted);font-size:12px">${sw.sets}× · ${sw.reps}</div></div></button>`;}).join('');
+  return`<div class="ex-card"><div class="ex-inner"><div class="ex-thumb" onclick="openModal('${eid}')"><img src="${gf(eid)}" onerror="this.src='${DG}'" alt=""/><div class="ex-play"><div class="play-ico">▶</div></div></div><div style="flex:1;min-width:0"><div class="ex-name">${ex.emoji} ${ex.name}</div><div class="ex-muscles">${ex.muscles}</div><div class="ex-tags"><span class="ex-tag">${ex.sets}× sets</span><span class="ex-tag">${ex.reps} reps</span><span class="ex-tag">${ex.rest} rest</span></div></div></div><div class="ex-actions"><button class="ex-act watch" onclick="openModal('${eid}')">🎬 Watch how</button>${ex.swaps&&ex.swaps.length?`<button class="ex-act swap" onclick="toggleSP('lib_${eid}')">🔄 Alternatives</button>`:''}</div>${ex.swaps&&ex.swaps.length?`<div class="swap-panel" id="sp-lib_${eid}"><div style="color:var(--textMuted);font-size:11px;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase">Alternatives:</div>${swr}</div>`:''}</div>`;
+}
+function renderToday(){
+  const plan=WEEK[S.di];
+  const res=plan.exIds.map(id=>exId(S.di,id));
+  const dc=res.filter(id=>!!S.sets[`${wk()}-${S.di}-${id}`]).length;
+  const pct=res.length>0?(dc/res.length*100):0;
+  const td=!!S.days[dk()];
+  const c=cc(plan.color);
+  const pills=WEEK.map((d,i)=>{
+    const t2=new Date(),diff=i-(t2.getDay()===0?6:t2.getDay()-1),dd=new Date(t2);dd.setDate(t2.getDate()+diff);
+    const done2=!!S.days[dk(dd)],active=S.di===i,c2=cc(d.color);
+    return`<button class="day-pill" onclick="setDay(${i})" style="${active?`background:${c2}22;border-color:${c2};box-shadow:0 4px 16px ${c2}44`:done2?'background:var(--sageBg);border-color:var(--sageLt)':''}"><div style="font-size:11px;font-weight:800;letter-spacing:0.5px;color:${active?c2:'var(--textMuted)'}">${d.day.toUpperCase()}</div><div style="font-size:18px;margin:5px 0">${done2?'✅':d.type==='rest'?(i===3?'🚶':'😴'):d.type==='dance'?'🕺':'💪'}</div><div style="font-size:10px;font-weight:600;color:${active?c2:'var(--textMuted)'}">${d.dur.split(' ')[0]}</div></button>`;
+  }).join('');
+  const illos={strength:`<svg width="52" height="52" viewBox="0 0 52 52" fill="none"><rect x="4" y="20" width="8" height="12" rx="3" fill="${c}"/><rect x="8" y="22" width="6" height="8" rx="2" fill="${c}" opacity="0.7"/><rect x="40" y="20" width="8" height="12" rx="3" fill="${c}"/><rect x="38" y="22" width="6" height="8" rx="2" fill="${c}" opacity="0.7"/><rect x="14" y="24" width="24" height="4" rx="2" fill="${c}" opacity="0.6"/></svg>`,dance:`<svg width="52" height="52" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="12" r="7" fill="${c}" opacity="0.9"/><path d="M32 19 L28 34 L20 44" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M32 19 L36 34 L44 40" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M28 34 L22 50" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M36 34 L38 50" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`,rest:`<svg width="52" height="52" viewBox="0 0 52 52" fill="none"><circle cx="26" cy="30" r="14" fill="var(--textMuted)" opacity="0.15"/><text x="16" y="28" font-size="12" fill="var(--textMuted)" opacity="0.5" font-family="serif">ZZZ</text></svg>`};
+  const progHTML=res.length>0?`<div style="display:flex;justify-content:space-between;margin-top:14px;margin-bottom:6px"><span style="color:var(--textMid);font-size:13px">${dc} of ${res.length} done</span><span style="color:${c};font-weight:800;font-size:13px">${Math.round(pct)}%</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${c}"></div></div><div style="display:flex;gap:8px;margin-top:14px;align-items:center"><button onclick="setWk(${S.wk-1})" style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 14px;color:var(--textMid);font-size:14px">←</button><span style="flex:1;text-align:center;color:var(--textMuted);font-size:13px">Week ${S.wk+1}</span><button onclick="setWk(${S.wk+1})" style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 14px;color:var(--textMid);font-size:14px">→</button></div>`:'';
+  let body='';
+  if(plan.type==='rest'){
+    body=`<div class="rest-screen"><div class="floaty" style="font-size:72px;display:inline-block">${S.di===3?'🚶':'🌙'}</div><div style="font-family:'Playfair Display',serif;font-size:24px;margin:16px 0 10px;font-style:italic">${S.di===3?'Active Rest':'Rest & Restore'}</div><div style="color:var(--textMuted);line-height:1.8;font-size:15px;max-width:280px;margin:0 auto">${S.di===3?'Your daily walk is enough today. Muscles rebuild during rest — this is where progress actually happens.':'Rest is not weakness. It\'s strategy. Sleep, eat, hydrate. You\'ll come back stronger and more radiant tomorrow.'}</div></div>`;
+  } else {
+    const rows=plan.exIds.map(oid=>{const rid=exId(S.di,oid);return exRow(rid,S.di,oid)}).join('');
+    const cb2=dc===res.length&&res.length>0&&!td?`<button class="complete-btn" onclick="completeDay()">🌸 Complete Day — +50 XP</button>`:'';
+    const cc2=td?`<div class="complete-card popin"><div class="floaty" style="font-size:48px">🏆</div><div style="font-family:'Playfair Display',serif;color:var(--sage);font-size:22px;margin-top:8px;font-style:italic">You showed up today!</div><div style="color:var(--textMuted);font-size:14px;margin-top:6px">Rest up, eat well. See you tomorrow ✿</div></div>`:'';
+    body=rows+cb2+cc2;
+  }
+  return`<div class="fadein"><div class="day-scroll">${pills}</div><div class="hero-card" style="background:${cb(plan.color)};border:1.5px solid ${c}44;box-shadow:0 4px 20px ${c}22"><div style="position:absolute;right:16px;top:50%;transform:translateY(-50%);opacity:0.2" class="floaty">${illos[plan.type]||''}</div><div style="font-family:'Playfair Display',serif;font-size:24px;color:${c};letter-spacing:-0.3px">${plan.label}</div><div style="color:var(--textMuted);font-size:13px">⏱ ${plan.dur} · ${plan.day}</div>${progHTML}</div>${body}</div>`;
+}
+function renderCalendar(){
+  const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1),startDow=(first.getDay()+6)%7,dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate(),mn=today.toLocaleString('default',{month:'long'});
+  const cells=[];for(let i=0;i<startDow;i++)cells.push(null);for(let d=1;d<=dim;d++)cells.push(new Date(today.getFullYear(),today.getMonth(),d));while(cells.length%7!==0)cells.push(null);
+  const cg=cells.map(d=>{if(!d)return'<div class="cal-cell empty"></div>';const k=dk(d),it=k===dk(),id2=!!S.days[k],if2=d>today&&!it;return`<div class="cal-cell${id2?' done':it?' today':if2?' future':''}" ${it&&!id2?'onclick="logToday()"':''}><div style="font-size:12px;font-weight:${it||id2?800:400};color:${it?'var(--rose)':id2?'#fff':'var(--textMid)'}">${d.getDate()}</div>${id2?'<div style="font-size:9px;color:#fff">✓</div>':''}${it&&!id2?'<div style="width:5px;height:5px;border-radius:50%;background:var(--rose);margin-top:2px"></div>':''}</div>`;}).join('');
+  const td2=Object.values(S.days).filter(Boolean).length,lv=lvl(S.xp);
+  const wr=WEEK.map((d,i)=>{const diff=i-(today.getDay()===0?6:today.getDay()-1),dd=new Date(today);dd.setDate(today.getDate()+diff);const k=dk(dd),done2=!!S.days[k],it=i===(today.getDay()===0?6:today.getDay()-1);return`<div class="week-row" style="border-color:${it?'var(--rose)':done2?'var(--sageLt)':'var(--border)'}"><div class="week-icon" style="background:${done2?'var(--sageBg)':it?'var(--roseBg)':'var(--bgAlt)'};border:1.5px solid ${done2?'var(--sageLt)':it?'var(--roseLt)':'var(--borderSoft)'}">${done2?'🌸':d.type==='rest'?(i===3?'🚶':'😴'):d.type==='dance'?'🕺':'💪'}</div><div style="flex:1"><div style="font-weight:700;font-size:14px">${d.day} — ${d.label}</div><div style="color:var(--textMuted);font-size:12px">${d.dur}</div></div>${it?'<div style="background:var(--rose);color:#fff;font-size:11px;font-weight:800;border-radius:20px;padding:4px 12px">TODAY</div>':''}${done2&&!it?'<div style="color:var(--sage);font-size:13px;font-weight:700">Done ✓</div>':''}</div>`;}).join('');
+  return`<div class="fadein"><div class="page-hdr"><div><div style="font-family:'Playfair Display',serif;font-size:26px;font-style:italic">${mn}</div><div style="color:var(--textMuted);font-size:13px;margin-top:3px">Track every day you showed up 🌸</div></div><svg class="floaty" width="40" height="40" viewBox="0 0 48 48" fill="none"><ellipse cx="36" cy="24" rx="7" ry="4.5" fill="var(--roseLt)" opacity="0.9"/><ellipse cx="12" cy="24" rx="7" ry="4.5" fill="var(--roseLt)" opacity="0.9"/><ellipse cx="24" cy="12" rx="4.5" ry="7" fill="var(--roseLt)" opacity="0.9"/><ellipse cx="24" cy="36" rx="4.5" ry="7" fill="var(--roseLt)" opacity="0.9"/><circle cx="24" cy="24" r="7" fill="var(--roseLt)"/><circle cx="24" cy="24" r="3.5" fill="white" opacity="0.6"/></svg></div><div class="wave"><svg width="100%" height="36" viewBox="0 0 430 36" fill="none" preserveAspectRatio="none"><path d="M0 36 Q107 0 215 18 Q322 36 430 12 L430 36 Z" fill="var(--rose)" opacity="0.12"/></svg></div><div style="display:flex;gap:16px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:7px"><div style="width:13px;height:13px;border-radius:5px;background:var(--sage);border:1px solid var(--border)"></div><span style="color:var(--textMuted);font-size:12px">Worked out</span></div><div style="display:flex;align-items:center;gap:7px"><div style="width:13px;height:13px;border-radius:5px;background:var(--rose);border:1px solid var(--border)"></div><span style="color:var(--textMuted);font-size:12px">Today</span></div><div style="display:flex;align-items:center;gap:7px"><div style="width:13px;height:13px;border-radius:5px;background:transparent;border:1px solid var(--border)"></div><span style="color:var(--textMuted);font-size:12px">No log</span></div></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<div style="text-align:center;color:var(--textMuted);font-size:11px;font-weight:700">${d}</div>`).join('')}</div><div class="cal-grid">${cg}</div><div class="stat-grid"><div class="stat-card"><div class="floaty" style="font-size:28px">🌸</div><div class="stat-val" style="color:var(--rose)">${td2}</div><div class="stat-lbl">Days done</div></div><div class="stat-card"><div class="floaty" style="font-size:28px">🔥</div><div class="stat-val" style="color:var(--gold)">${S.streak} days</div><div class="stat-lbl">Streak</div></div><div class="stat-card"><div class="floaty" style="font-size:28px">⚡</div><div class="stat-val" style="color:var(--gold)">${S.xp} XP</div><div class="stat-lbl">Total XP</div></div><div class="stat-card"><div class="floaty" style="font-size:28px">🏆</div><div class="stat-val" style="color:var(--lav)">Level ${lv}</div><div class="stat-lbl">Level</div></div></div><div style="margin-top:24px"><div style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;margin-bottom:12px">This week</div>${wr}</div></div>`;
+}
+function renderCycle(){
+  const ph=PHASES[S.phase],c=cc(ph.color);
+  const pbs=Object.entries(PHASES).map(([n,p])=>{const a=S.phase===n,c2=cc(p.color),bg2=cb(p.color);return`<button class="phase-btn" onclick="setPhase('${n}')" style="background:${a?bg2:'var(--card)'};border-color:${a?c2:'var(--border)'};box-shadow:${a?`0 6px 20px ${c2}33`:'none'}"><div style="font-size:30px;margin-bottom:6px">${p.emoji}</div><div style="font-weight:700;font-size:15px;font-family:'Playfair Display',serif;color:${a?c2:'var(--text)'}">${n}</div><div style="color:var(--textMuted);font-size:11px;margin-top:3px">${p.days}</div></button>`;}).join('');
+  const tips=ph.tips.map(tp=>`<div class="tip-card"><div style="font-size:26px;flex-shrink:0;margin-top:2px">${tp.ico}</div><div><div style="font-weight:700;font-size:15px;font-family:'Playfair Display',serif;margin-bottom:5px">${tp.t}</div><div style="color:var(--textMuted);font-size:14px;line-height:1.65">${tp.b}</div></div></div>`).join('');
+  return`<div class="fadein"><div class="page-hdr"><div><div style="font-family:'Playfair Display',serif;font-size:26px;font-style:italic">Cycle Sync</div><div style="color:var(--textMuted);font-size:13px;margin-top:3px">Train with your cycle, not against it</div></div><svg class="floaty" width="44" height="44" viewBox="0 0 32 32" fill="none"><path d="M20 6 A12 12 0 1 0 20 26 A8 8 0 1 1 20 6Z" fill="var(--lav)" opacity="0.9"/></svg></div><div class="wave"><svg width="100%" height="36" viewBox="0 0 430 36" fill="none" preserveAspectRatio="none"><path d="M0 36 Q107 0 215 18 Q322 36 430 12 L430 36 Z" fill="var(--lav)" opacity="0.12"/></svg></div><div class="phase-grid">${pbs}</div><div style="border-radius:22px;padding:18px 18px 16px;margin-bottom:20px;position:relative;overflow:hidden;background:${cb(ph.color)};border:1.5px solid ${c}55;box-shadow:0 6px 24px ${c}22"><div style="position:absolute;right:12px;top:12px;opacity:0.15" class="floaty"><svg width="72" height="72" viewBox="0 0 48 48" fill="none"><ellipse cx="36" cy="24" rx="7" ry="4.5" fill="${c}" opacity="0.85"/><ellipse cx="12" cy="24" rx="7" ry="4.5" fill="${c}" opacity="0.85"/><ellipse cx="24" cy="12" rx="4.5" ry="7" fill="${c}" opacity="0.85"/><ellipse cx="24" cy="36" rx="4.5" ry="7" fill="${c}" opacity="0.85"/><circle cx="24" cy="24" r="7" fill="${c}"/></svg></div><div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:8px;color:${c}">${ph.emoji} What's happening</div><div style="color:var(--textMid);font-size:14px;line-height:1.75;max-width:88%">${ph.note}</div></div>${tips}<div class="supp-card"><div class="floaty" style="font-size:26px;flex-shrink:0">✨</div><div><div style="color:var(--lav);font-weight:700;font-size:15px;font-family:'Playfair Display',serif;margin-bottom:5px">Supplement reminder</div><div style="color:var(--textMuted);font-size:14px;line-height:1.65">${ph.supp}</div></div></div></div>`;
+}
+function renderLibrary(){
+  const secs=[{label:"Lower Body 🦵",ids:["squat","sumo_squat","rdl","good_morning","single_rdl","glute_bridge","hip_thrust","single_bridge","lateral_walk","clamshell","lateral_lunge","fire_hydrant","donkey_kick","step_up","wall_sit"]},{label:"Upper Body 💪",ids:["shoulder_press","lateral_raise","band_lateral","bent_row","band_row","single_row","bicep_curl","hammer_curl","band_curl","tricep_kickback","band_tricep","overhead_tricep","pull_apart"]},{label:"Core 🏔️",ids:["plank","dead_bug","bird_dog","bicycle_crunch","leg_raise","mountain_climber"]},{label:"Dance 🕺",ids:["dance_warmup","dance_main","dance_cooldown"]}];
+  return`<div class="fadein"><div class="page-hdr"><div><div style="font-family:'Playfair Display',serif;font-size:26px;font-style:italic">Exercise Library</div><div style="color:var(--textMuted);font-size:13px;margin-top:3px">Every move with visual guides 🎬</div></div><svg class="floaty" width="44" height="44" viewBox="0 0 52 52" fill="none"><rect x="4" y="20" width="8" height="12" rx="3" fill="var(--rose)"/><rect x="8" y="22" width="6" height="8" rx="2" fill="var(--rose)" opacity="0.7"/><rect x="40" y="20" width="8" height="12" rx="3" fill="var(--rose)"/><rect x="38" y="22" width="6" height="8" rx="2" fill="var(--rose)" opacity="0.7"/><rect x="14" y="24" width="24" height="4" rx="2" fill="var(--rose)" opacity="0.6"/></svg></div><div class="wave"><svg width="100%" height="36" viewBox="0 0 430 36" fill="none" preserveAspectRatio="none"><path d="M0 36 Q107 0 215 18 Q322 36 430 12 L430 36 Z" fill="var(--gold)" opacity="0.12"/></svg></div>${secs.map(s=>`<div style="margin-bottom:28px"><div class="lib-sec-title">${s.label}</div>${s.ids.map(id=>libRow(id)).join('')}</div>`).join('')}</div>`;
+}
+function render(){
+  let h='';
+  if(S.tab==='today')h=renderToday();
+  else if(S.tab==='calendar')h=renderCalendar();
+  else if(S.tab==='cycle')h=renderCycle();
+  else if(S.tab==='library')h=renderLibrary();
+  document.getElementById('content').innerHTML=h;
+  updateHdr();
+}
+applyTheme();render();
+</script>
+</body>
+</html>
